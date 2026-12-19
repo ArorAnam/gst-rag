@@ -66,6 +66,30 @@ def _database_url() -> str:
     return url
 
 
+def _run_query(conn, query_vector, k: int) -> list[dict]:
+    with conn.cursor(row_factory=dict_row) as cur:
+        cur.execute(SEARCH_SQL, {"query_vector": query_vector, "k": int(k)})
+        rows = cur.fetchall()
+    for row in rows:
+        row["similarity"] = float(row["similarity"])
+    return rows
+
+
+def _connect():
+    try:
+        conn = psycopg.connect(_database_url())
+    except DatabaseConnectionError:
+        raise
+    except psycopg.Error as exc:
+        raise DatabaseConnectionError(
+            "Could not connect to the database. "
+            "Check that Postgres is running (docker compose up -d) "
+            "and that DATABASE_URL in .env is correct."
+        ) from exc
+    register_vector(conn)
+    return conn
+
+
 def search(query: str, k: int = 5) -> list[dict]:
     """Return the top-k gst_entries most similar to query.
 
@@ -81,11 +105,8 @@ def search(query: str, k: int = 5) -> list[dict]:
     query_vector = _get_model().encode([str(query)], convert_to_numpy=True)[0]
 
     try:
-        with psycopg.connect(_database_url()) as conn:
-            register_vector(conn)
-            with conn.cursor(row_factory=dict_row) as cur:
-                cur.execute(SEARCH_SQL, {"query_vector": query_vector, "k": int(k)})
-                rows = cur.fetchall()
+        with _connect() as conn:
+            return _run_query(conn, query_vector, int(k))
     except DatabaseConnectionError:
         raise
     except psycopg.Error as exc:
@@ -95,9 +116,34 @@ def search(query: str, k: int = 5) -> list[dict]:
             "and that DATABASE_URL in .env is correct."
         ) from exc
 
-    for row in rows:
-        row["similarity"] = float(row["similarity"])
-    return rows
+
+def search_many(queries: list[str], k: int = 5) -> list[list[dict]]:
+    """Search for many queries reusing one model and one connection.
+
+    Uses the same SEARCH_SQL and ranking as search(); only the model
+    loading, query encoding (batched) and DB connection are shared.
+    """
+    if k is None or int(k) < 1:
+        raise ValueError("k must be a positive integer.")
+    cleaned = [str(q) for q in queries]
+    for q in cleaned:
+        if not q.strip():
+            raise ValueError("Query must not be empty. Please provide a search query.")
+    if not cleaned:
+        return []
+
+    vectors = _get_model().encode(cleaned, batch_size=64, convert_to_numpy=True)
+    try:
+        with _connect() as conn:
+            return [_run_query(conn, vector, int(k)) for vector in vectors]
+    except DatabaseConnectionError:
+        raise
+    except psycopg.Error as exc:
+        raise DatabaseConnectionError(
+            "Could not connect to the database. "
+            "Check that Postgres is running (docker compose up -d) "
+            "and that DATABASE_URL in .env is correct."
+        ) from exc
 
 
 def _format_rate(value: object) -> str:

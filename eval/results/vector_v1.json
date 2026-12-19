@@ -1,0 +1,17 @@
+{
+  "search_type": "vector_only",
+  "model_name": "all-MiniLM-L6-v2",
+  "k": 5,
+  "row_count": 211,
+  "hsn_evaluable_count": 190,
+  "metrics": {
+    "recall_at_1": 0.8009478672985783,
+    "recall_at_5": 0.8815165876777251,
+    "mrr": 0.8354660347551343,
+    "top1_exact_rate_accuracy": 0.9383886255924171,
+    "top5_exact_rate_match_rate": 1.0
+  },
+  "failures_count": 25,
+  "timestamp": "2026-12-19T08:16:09.334672+00:00",
+  "runtime_seconds": 1.919
+}

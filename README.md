@@ -107,6 +107,46 @@ Run the tests with:
 uv run pytest
 ```
 
+## Evaluation (milestone 3 — vector-only v1 baseline)
+
+Run the evaluation over all 211 questions in `data/raw/test.csv`
+(`prompt` is the question, `hsn` the expected HSN, `gst_rate` the
+expected rate):
+
+```bash
+uv run python -m eval.run_eval
+```
+
+This writes `eval/results/vector_v1.json` (metrics, row count, model,
+timestamp, runtime) and `eval/results/vector_v1_failures.csv` (every
+question whose expected HSN was not in the top 5, with the returned
+top-5 HSNs, rates, and scores). One embedding model instance and one
+database connection are reused for the full run; ranking is unchanged.
+
+Baseline results for vector-only v1 (211 questions, k=5):
+
+| Metric | Vector-only v1 |
+|---|---|
+| Recall@1 | 80.09% |
+| Recall@5 | 88.15% |
+| MRR | 0.8355 |
+| Top-1 exact rate accuracy | 93.84% |
+| Top-5 exact rate match rate | 100.00% |
+| Failures (HSN not in top 5) | 25 |
+
+HSN comparison preserves leading zeros (for example `0405`) and
+requires an identical normalized token: a returned chapter token such
+as `84` does not count as a match for expected `8471`, while a label
+that itself uses a broad token (for example `28 or 38`) can match it
+exactly. The 21 test rows with an empty expected HSN count as HSN
+misses and are listed in the failures file.
+
+Known weaknesses: vector-only search is weak for bare HSN codes
+(embeddings encode meaning, not digits) and for some everyday phrasings
+such as "tax on a laptop computer", where the computers entry does not
+reach the top 5. Both point toward lexical/hybrid search in a later
+milestone; the test answers were not used to tune this baseline.
+
 ## Notes
 
 - Credentials live in `.env` (ignored by Git); `.env.example` shows the keys.
