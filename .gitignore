@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Downloaded dataset files are fetched by ingestion/download.py
+data/raw/*.csv
+
+# Local model / Hugging Face caches
+.cache/
+models/

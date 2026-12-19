@@ -1,0 +1,17 @@
+[project]
+name = "gst-rag"
+version = "0.1.0"
+description = "Indian GST goods-rate RAG (milestone 1: ingestion into Postgres + pgvector)"
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+    "psycopg[binary]==3.3.10",
+    "pgvector==0.5.1",
+    "pandas==3.1.2",
+    "sentence-transformers==6.3.0",
+    "huggingface-hub==2.8.0",
+    "python-dotenv==1.2.4",
+]
+
+[tool.uv]
+package = false
