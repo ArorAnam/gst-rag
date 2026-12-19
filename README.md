@@ -3,9 +3,10 @@
 A production-style retrieval-augmented generation (RAG) project that answers
 Indian GST **goods-rate** questions with citations.
 
-Milestone 1 covers only ingestion: downloading the rate table, embedding it
-locally, and loading it into Postgres with pgvector. There is no search, API,
-UI, or LLM yet.
+Milestone 1 covers ingestion: downloading the rate table, embedding it
+locally, and loading it into Postgres with pgvector. Milestone 2 adds
+vector-only search (`retrieval/search.py`). There is no API, UI, hybrid
+search, reranking, or LLM yet.
 
 ## Dataset credit and licence
 
@@ -69,6 +70,41 @@ Verify:
 
 ```bash
 docker compose exec db psql -U gst -d gst_rag -c "SELECT count(*) FROM gst_entries;"
+```
+
+## Search (milestone 2 — vector only)
+
+With Postgres running and ingestion complete, run a search from the project
+root:
+
+```bash
+uv run python -m retrieval.search "GST rate on butter"
+```
+
+Example output (top result):
+
+```text
+Query: "GST rate on butter"
+
+#   Score   GST     HSN                    Schedule  Serial   Description
+-------------------------------------------------------------------------
+1   0.7053  5%      0405                   I         7        Butter and other fats and oils derived from milk, includi...
+
+Details (CGST / SGST / IGST, notification):
+  1. CGST 2.5% / SGST 2.5% / IGST 5% | 9/2025-Central Tax (Rate)
+```
+
+The CLI prints the top 5 results, best match first, with HSN, GST rate,
+schedule, serial number, and notification. Search is vector-only: the query
+is embedded with `all-MiniLM-L6-v2` and matched by pgvector cosine distance.
+A bare HSN code (for example `0405`) is not matched reliably by embeddings
+alone — exact HSN lookup needs lexical matching, planned for a later
+hybrid-search milestone.
+
+Run the tests with:
+
+```bash
+uv run pytest
 ```
 
 ## Notes
