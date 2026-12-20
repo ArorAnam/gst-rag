@@ -1,0 +1,22 @@
+question,expected_hsn,expected_gst_rate,entry_id,top1_hsn,top1_gst_rate,top1_similarity,top5_hsns,top5_gst_rates,top5_similarities
+Tell me the applicable GST and HSN for mepolizumab.,,0.0,10/2025/EXEMPT_LIST1/7,,0.0,5.2490, |  |  |  | ,0.0 | 0.0 | 0.0 | 0.0 | 0.0,5.2490 | -6.7699 | -7.3164 | -7.3704 | -7.4599
+How much tax does entrectinib attract under GST today?,,0.0,10/2025/EXEMPT_LIST1/17,,0.0,5.5986, |  | Any chapter |  | 9008,0.0 | 0.0 | 18.0 | 0.0 | 18.0,5.5986 | -8.4339 | -10.7827 | -11.0281 | -11.1210
+How much tax does sitar attract under GST today?,,0.0,10/2025/EXEMPT_LIST2/9,,0.0,3.0205," | 5809, 5810 | 1106 10 10 |  | Any chapter",0.0 | 5.0 | 0.0 | 0.0 | 0.0,3.0205 | -6.1702 | -9.7269 | -9.8667 | -10.1418
+How much tax does chikara attract under GST today?,,0.0,10/2025/EXEMPT_LIST2/28,,0.0,4.4526, | 1702 or 1704 |  | 1904 | 1904,0.0 | 5.0 | 0.0 | 0.0 | 5.0,4.4526 | -4.7675 | -5.6049 | -5.7963 | -5.8682
+"Mere shop mein ravanahatha bikta hai, bill pe kitna GST lagana hai?",,0.0,10/2025/EXEMPT_LIST2/38,,0.0,-3.4241, | Any chapter | Any Chapter except 71 | 9022 | ,0.0 | 0.0 | 0.0 | 5.0 | 0.0,-3.4241 | -9.6995 | -11.0658 | -11.1892 | -11.1986
+"Is GST on pulluvan kutam 5%, 18% or something else now?",,0.0,10/2025/EXEMPT_LIST2/45,,0.0,-2.5460, |  |  | 3304 | ,0.0 | 0.0 | 0.0 | 0.0 | 0.0,-2.5460 | -5.2165 | -11.0497 | -11.1607 | -11.2026
+"Is GST on pepa 5%, 18% or something else now?",,0.0,10/2025/EXEMPT_LIST2/47,3504,18.0,-8.2532,3504 |  | 0406 | 0406 | 1203,18.0 | 0.0 | 0.0 | 5.0 | 5.0,-8.2532 | -9.0284 | -11.3033 | -11.3075 | -11.3202
+"Mere shop mein nadaswaram bikta hai, bill pe kitna GST lagana hai?",,0.0,10/2025/EXEMPT_LIST2/51,,0.0,-3.0649," | Any chapter |  |  | 5809, 5810",0.0 | 0.0 | 0.0 | 0.0 | 5.0,-3.0649 | -10.3224 | -11.1357 | -11.1407 | -11.1553
+Tell me the applicable GST and HSN for sundari.,,0.0,10/2025/EXEMPT_LIST2/53,,0.0,4.2991, | 3304 | 1512 | 1206 | 6601,0.0 | 18.0 | 5.0 | 0.0 | 5.0,4.2991 | -6.5214 | -8.6373 | -9.6945 | -9.7077
+How much tax does tangmuri attract under GST today?,,0.0,10/2025/EXEMPT_LIST2/54,,0.0,4.4473, | 0805 | 0805 | 1904 | 1904,0.0 | 0.0 | 5.0 | 5.0 | 0.0,4.4473 | -8.5202 | -8.5608 | -10.4958 | -10.6007
+How much tax does turi attract under GST today?,,0.0,10/2025/EXEMPT_LIST2/70,,0.0,3.9459," | Any chapter | 5804 | 0910 [other than 0910 11 10, 0910 30 10] | ",0.0 | 0.0 | 5.0 | 5.0 | 0.0,3.9459 | -0.6083 | -5.5538 | -6.3506 | -6.5259
+"Mere shop mein dholki bikta hai, bill pe kitna GST lagana hai?",,0.0,10/2025/EXEMPT_LIST2/76,,0.0,-6.1359, |  |  | Any chapter | 1702 or 1704,0.0 | 0.0 | 0.0 | 0.0 | 5.0,-6.1359 | -10.1524 | -10.2749 | -10.6352 | -10.7757
+"Is GST on pung 5%, 18% or something else now?",,0.0,10/2025/EXEMPT_LIST2/91,,0.0,-9.5243, |  | 5609 |  | 9505,0.0 | 0.0 | 5.0 | 0.0 | 18.0,-9.5243 | -10.9506 | -11.2497 | -11.2893 | -11.3223
+How much tax does tabla tarang – set of tablas attract under GST today?,,0.0,10/2025/EXEMPT_LIST2/95,,0.0,7.6883, |  |  |  | ,0.0 | 0.0 | 0.0 | 0.0 | 0.0,7.6883 | -5.2150 | -5.6904 | -5.8314 | -6.2492
+How much tax does dhak attract under GST today?,,0.0,10/2025/EXEMPT_LIST2/106,,0.0,3.9098, | 3307 41 00 |  | 3307 41 00 | ,0.0 | 18.0 | 0.0 | 5.0 | 0.0,3.9098 | -4.1333 | -4.8104 | -5.6786 | -6.3138
+"Mere shop mein dholi bikta hai, bill pe kitna GST lagana hai?",,0.0,10/2025/EXEMPT_LIST2/108,,0.0,-6.0819, | 3307 41 00 | Any chapter | 1902 | 3307 41 00,0.0 | 18.0 | 0.0 | 5.0 | 5.0,-6.0819 | -10.7509 | -10.9010 | -10.9377 | -10.9734
+How much tax does elathalam attract under GST today?,,0.0,10/2025/EXEMPT_LIST2/123,,0.0,4.6090, |  | 1702 or 1704 | 28 | ,0.0 | 0.0 | 5.0 | 5.0 | 0.0,4.6090 | -8.8114 | -10.4574 | -10.6890 | -11.0281
+How much tax does khartal or Chiplya attract under GST today?,,0.0,10/2025/EXEMPT_LIST2/127,,0.0,4.9695, | 1702 or 1704 | 1905 or 2106 | 1904 | 1904,0.0 | 5.0 | 0.0 | 5.0 | 0.0,4.9695 | -9.7111 | -10.1692 | -10.6163 | -10.7541
+Tell me the applicable GST and HSN for sankarjang – lithophone.,,0.0,10/2025/EXEMPT_LIST2/130,,0.0,6.6482, |  |  | 9206 00 00 | ,0.0 | 0.0 | 0.0 | 18.0 | 0.0,6.6482 | -10.6049 | -11.0385 | -11.1240 | -11.1747
+"Mere shop mein thattukazhi mannai bikta hai, bill pe kitna GST lagana hai?",,0.0,10/2025/EXEMPT_LIST2/132,,0.0,2.8847, | 1702 or 1704 |  | Any chapter | ,0.0 | 5.0 | 0.0 | 0.0 | 0.0,2.8847 | -10.8998 | -10.9216 | -10.9460 | -11.1371
+"How much tax does kanch tarang, a type of glass harp attract under GST today?",,0.0,10/2025/EXEMPT_LIST2/133,,0.0,8.7557, |  |  |  | 7007,0.0 | 0.0 | 0.0 | 0.0 | 18.0,8.7557 | -1.8886 | -5.2238 | -5.8303 | -9.9675

@@ -1,0 +1,22 @@
+question,expected_hsn,expected_gst_rate,entry_id,top1_hsn,top1_gst_rate,top1_similarity,top5_hsns,top5_gst_rates,top5_similarities
+mepolizumab gst kya h?,,0.0,10/2025/EXEMPT_LIST1/7,,0.0,5.2490, |  |  |  | ,0.0 | 0.0 | 0.0 | 0.0 | 0.0,5.2490 | -6.7699 | -7.3164 | -7.3704 | -7.4599
+bhai pepa pe gst kitna lagega ab? 5 ya 18? pls batao,,0.0,10/2025/EXEMPT_LIST2/47,,0.0,-7.0496, | 3504 | 8515 |  | 3707,0.0 | 18.0 | 18.0 | 0.0 | 18.0,-7.0496 | -8.6795 | -11.2651 | -11.2837 | -11.2889
+khartal ya chiplya pe gst kitna lagega bhai?,,0.0,10/2025/EXEMPT_LIST2/127,,0.0,2.8849, | 1702 or 1704 | 1905 or 2106 | 1904 | 1904,0.0 | 5.0 | 0.0 | 5.0 | 0.0,2.8849 | -9.4581 | -10.3182 | -10.8610 | -10.8781
+sitar pe gst kitna lagega bhai?,,0.0,10/2025/EXEMPT_LIST2/9,,0.0,3.0205," | 5809, 5810 | 1106 10 10 |  | Any chapter",0.0 | 5.0 | 0.0 | 0.0 | 0.0,3.0205 | -6.1702 | -9.7269 | -9.8667 | -10.1418
+bhai pung pe gst kitna lagega ab? 5 ya 18? pls batao,,0.0,10/2025/EXEMPT_LIST2/91,,0.0,-7.7542, |  |  | 7002 | ,0.0 | 0.0 | 0.0 | 18.0 | 0.0,-7.7542 | -10.5111 | -11.1994 | -11.2815 | -11.2928
+bhai entrectinib pe gst kitna lagega? pls tell rate,,0.0,10/2025/EXEMPT_LIST1/17,,0.0,5.5986, |  | Any chapter |  | 9008,0.0 | 0.0 | 18.0 | 0.0 | 18.0,5.5986 | -8.4339 | -10.7827 | -11.0281 | -11.1210
+bhai tangmuri pe gst kitna lagega? pls tell,,0.0,10/2025/EXEMPT_LIST2/54,,0.0,4.4473, | 0805 | 0805 | 1904 | 1904,0.0 | 0.0 | 5.0 | 5.0 | 0.0,4.4473 | -8.5202 | -8.5608 | -10.4958 | -10.6007
+dholki pe gst kitna lagega bhai?,,0.0,10/2025/EXEMPT_LIST2/76,,0.0,4.5818, |  |  | 3307 41 00 | ,0.0 | 0.0 | 0.0 | 18.0 | 0.0,4.5818 | -2.5648 | -2.5648 | -7.6732 | -7.7994
+bhai dhak pe gst kitna lagega?,,0.0,10/2025/EXEMPT_LIST2/106,,0.0,3.9098, | 3307 41 00 |  | 3307 41 00 | ,0.0 | 18.0 | 0.0 | 5.0 | 0.0,3.9098 | -4.1333 | -4.8104 | -5.6786 | -6.3138
+bhai sanitary napkins pe gst kitna lagta h abhi? 5% ya 18%? pls tell correct rate,"9619 00 30, 9619 00 40, or 9619 00 90",5.0,9/2025/I/507,9619 00 10 or 9619 00 20,0.0,-5.6223,9619 00 10 or 9619 00 20 | 4818 | 4803 | 3922 | 7324,0.0 | 18.0 | 18.0 | 18.0 | 18.0,-5.6223 | -7.4140 | -7.8488 | -10.6833 | -10.7663
+"bhai mere shop pe thattukazhi mannai bikta hai, bill pe gst kitna lagega?",,0.0,10/2025/EXEMPT_LIST2/132,,0.0,4.3352, | 1702 or 1704 | Any chapter |  | ,0.0 | 5.0 | 0.0 | 0.0 | 0.0,4.3352 | -10.8993 | -10.9105 | -11.1057 | -11.1443
+elathalam pe gst kitna lagega?,,0.0,10/2025/EXEMPT_LIST2/123,,0.0,4.6090, |  | 1702 or 1704 | 28 | ,0.0 | 0.0 | 5.0 | 5.0 | 0.0,4.6090 | -8.8114 | -10.4574 | -10.6890 | -11.0281
+turi pe gst kitna lagega?,,0.0,10/2025/EXEMPT_LIST2/70,,0.0,3.9459," | Any chapter | 5804 | 0910 [other than 0910 11 10, 0910 30 10] | ",0.0 | 0.0 | 5.0 | 5.0 | 0.0,3.9459 | -0.6083 | -5.5538 | -6.3506 | -6.5259
+dholi pe gst kitna lagega bhai?,,0.0,10/2025/EXEMPT_LIST2/108,,0.0,4.3531, | 3307 41 00 | 3307 41 00 |  | ,0.0 | 18.0 | 5.0 | 0.0 | 0.0,4.3531 | -6.1412 | -7.2867 | -7.5593 | -8.0256
+sankarjang lithophone pe gst kitna lagega? hsn kya hoga pls batao bhai,,0.0,10/2025/EXEMPT_LIST2/130,,0.0,2.4880, | Any chapter |  |  | ,0.0 | 0.0 | 0.0 | 0.0 | 0.0,2.4880 | -10.9644 | -11.0008 | -11.1026 | -11.1485
+kanch tarang glass harp pe gst kitna lagega bhai? pls tell rate,,0.0,10/2025/EXEMPT_LIST2/133,,0.0,8.5369, |  |  |  | ,0.0 | 0.0 | 0.0 | 0.0 | 0.0,8.5369 | -4.6451 | -5.3329 | -5.9416 | -9.8178
+nadaswaram pe gst kitna lagega bhai?,,0.0,10/2025/EXEMPT_LIST2/51,,0.0,4.6331," | Any chapter | 2106 | 5809, 5810 | ",0.0 | 0.0 | 0.0 | 5.0 | 0.0,4.6331 | -9.5632 | -9.7217 | -10.7897 | -10.8731
+bhai tabla tarang set pe gst kitna lagega?,,0.0,10/2025/EXEMPT_LIST2/95,,0.0,7.4729, |  |  |  | ,0.0 | 0.0 | 0.0 | 0.0 | 0.0,7.4729 | -2.6077 | -2.7495 | -3.9569 | -5.1090
+bhai sundari pe gst kitna lagega? hsn kya hoga?,,0.0,10/2025/EXEMPT_LIST2/53,,0.0,-2.7425, | 3304 | 0502 | Any chapter | 1512,0.0 | 18.0 | 5.0 | 0.0 | 5.0,-2.7425 | -10.1294 | -10.4594 | -10.8453 | -10.8798
+pulluvan kutam pe gst kitna lagega bhai? 5 ya 18?,,0.0,10/2025/EXEMPT_LIST2/45,,0.0,-0.5295, |  |  | Any chapter | ,0.0 | 0.0 | 0.0 | 0.0 | 0.0,-0.5295 | -4.1003 | -10.6647 | -11.1721 | -11.1995
+chikra gst kitna lagega bhai??,,0.0,10/2025/EXEMPT_LIST2/28,"2302, 2309",0.0,-4.2756,"2302, 2309 |  | 1702 or 1704 | 1904 | 1904",0.0 | 0.0 | 5.0 | 0.0 | 5.0,-4.2756 | -6.0844 | -6.4771 | -6.4797 | -6.5285

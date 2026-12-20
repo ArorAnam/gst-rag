@@ -1,0 +1,55 @@
+{
+  "dataset": "test",
+  "file": "test.csv",
+  "k": 5,
+  "row_count": 211,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "timestamp": "2026-12-20T05:45:31.024654+00:00",
+  "modes": {
+    "vector": {
+      "metrics": {
+        "row_count": 211,
+        "recall_at_1": 0.8009478672985783,
+        "recall_at_5": 0.8815165876777251,
+        "mrr": 0.8354660347551343,
+        "top1_exact_rate_accuracy": 0.9383886255924171,
+        "top5_exact_rate_match_rate": 1.0
+      },
+      "metrics_hsn_labelled": {
+        "row_count": 190,
+        "recall_at_1": 0.8894736842105263,
+        "recall_at_5": 0.9789473684210527,
+        "mrr": 0.9278070175438596,
+        "top1_exact_rate_accuracy": 0.9315789473684211,
+        "top5_exact_rate_match_rate": 1.0
+      },
+      "hsn_labelled_count": 190,
+      "failures_count": 25,
+      "runtime_seconds": 5.711,
+      "avg_latency_seconds": 0.0271
+    },
+    "hybrid": {
+      "metrics": {
+        "row_count": 211,
+        "recall_at_1": 0.8862559241706162,
+        "recall_at_5": 0.9004739336492891,
+        "mrr": 0.8933649289099526,
+        "top1_exact_rate_accuracy": 0.985781990521327,
+        "top5_exact_rate_match_rate": 1.0
+      },
+      "metrics_hsn_labelled": {
+        "row_count": 190,
+        "recall_at_1": 0.9842105263157894,
+        "recall_at_5": 1.0,
+        "mrr": 0.9921052631578947,
+        "top1_exact_rate_accuracy": 0.9894736842105263,
+        "top5_exact_rate_match_rate": 1.0
+      },
+      "hsn_labelled_count": 190,
+      "failures_count": 21,
+      "runtime_seconds": 31.962,
+      "avg_latency_seconds": 0.1515
+    }
+  }
+}

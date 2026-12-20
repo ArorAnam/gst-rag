@@ -43,14 +43,17 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from retrieval.search import MODEL_NAME, search_many
+from retrieval.search import MODEL_NAME, RERANKER_MODEL_NAME, search
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TEST_CSV = PROJECT_ROOT / "data" / "raw" / "test.csv"
+MESSY_CSV = PROJECT_ROOT / "data" / "raw" / "test_messy.csv"
 RESULTS_DIR = PROJECT_ROOT / "eval" / "results"
-JSON_PATH = RESULTS_DIR / "vector_v1.json"
-FAILURES_PATH = RESULTS_DIR / "vector_v1_failures.csv"
 K = 5
+DATASETS = [
+    ("test", TEST_CSV, "hybrid_v2"),
+    ("test_messy", MESSY_CSV, "hybrid_v2_messy"),
+]
 
 _BRACKET_RE = re.compile(r"\[[^\]]*\]")
 _SPLIT_RE = re.compile(r"[,;/]|\bor\b", re.IGNORECASE)
@@ -168,97 +171,124 @@ def _join(values: list) -> str:
     return " | ".join("" if v is None else str(v) for v in values)
 
 
-def main() -> int:
-    rows = load_test_rows()
-    print(f"Loaded {len(rows)} test questions from {TEST_CSV.name}")
+def _score(row: dict) -> float:
+    if row.get("final_score") is not None:
+        return float(row["final_score"])
+    return float(row.get("similarity") or 0.0)
 
-    start = time.perf_counter()
-    all_results = search_many([r["question"] for r in rows], k=K)
-    runtime = time.perf_counter() - start
 
+def evaluate(rows: list[dict], mode: str) -> dict:
+    """Run one mode over all rows, timing each query for latency."""
     records = []
     failures = []
-    for row, results in zip(rows, all_results):
-        record = {
-            "expected_hsn": row["expected_hsn"],
-            "expected_rate": row["expected_rate"],
-            "results": results,
-        }
-        records.append(record)
+    latencies = []
+    start_all = time.perf_counter()
+    for row in rows:
+        start = time.perf_counter()
+        results = search(row["question"], k=K, mode=mode)
+        latencies.append(time.perf_counter() - start)
+        records.append(
+            {
+                "expected_hsn": row["expected_hsn"],
+                "expected_rate": row["expected_rate"],
+                "results": results,
+            }
+        )
         if hsn_rank(row["expected_hsn"], results) is None:
             failures.append((row, results))
-
-    metrics = compute_metrics(records)
-    timestamp = datetime.now(timezone.utc).isoformat()
-
-    payload = {
-        "search_type": "vector_only",
-        "model_name": MODEL_NAME,
-        "k": K,
-        "row_count": metrics["row_count"],
-        "hsn_evaluable_count": sum(1 for r in rows if normalize_hsn(r["expected_hsn"])),
-        "metrics": {
-            "recall_at_1": metrics["recall_at_1"],
-            "recall_at_5": metrics["recall_at_5"],
-            "mrr": metrics["mrr"],
-            "top1_exact_rate_accuracy": metrics["top1_exact_rate_accuracy"],
-            "top5_exact_rate_match_rate": metrics["top5_exact_rate_match_rate"],
-        },
+    runtime = time.perf_counter() - start_all
+    hsn_records = [r for r in records if normalize_hsn(r["expected_hsn"])]
+    return {
+        "metrics": compute_metrics(records),
+        "metrics_hsn_labelled": compute_metrics(hsn_records),
+        "hsn_labelled_count": len(hsn_records),
+        "failures": failures,
         "failures_count": len(failures),
-        "timestamp": timestamp,
         "runtime_seconds": round(runtime, 3),
+        "avg_latency_seconds": round(sum(latencies) / len(latencies), 4) if latencies else 0.0,
     }
 
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    JSON_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    with FAILURES_PATH.open("w", newline="", encoding="utf-8") as f:
+
+def _write_failures(path: Path, failures: list) -> None:
+    with path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(
             [
-                "question",
-                "expected_hsn",
-                "expected_gst_rate",
-                "entry_id",
-                "top1_hsn",
-                "top1_gst_rate",
-                "top1_similarity",
-                "top5_hsns",
-                "top5_gst_rates",
-                "top5_similarities",
+                "question", "expected_hsn", "expected_gst_rate", "entry_id",
+                "top1_hsn", "top1_gst_rate", "top1_similarity",
+                "top5_hsns", "top5_gst_rates", "top5_similarities",
             ]
         )
         for row, results in failures:
             top1 = results[0] if results else {}
             writer.writerow(
                 [
-                    row["question"],
-                    row["expected_hsn"],
-                    row["expected_rate"],
-                    row["entry_id"],
-                    top1.get("hsn") or "",
+                    row["question"], row["expected_hsn"], row["expected_rate"],
+                    row["entry_id"], top1.get("hsn") or "",
                     top1.get("gst_rate") if top1.get("gst_rate") is not None else "",
-                    f"{top1['similarity']:.4f}" if top1 else "",
+                    f"{_score(top1):.4f}" if top1 else "",
                     _join([r.get("hsn") or "" for r in results]),
                     _join([r.get("gst_rate") for r in results]),
-                    _join([f"{r['similarity']:.4f}" for r in results]),
+                    _join([f"{_score(r):.4f}" for r in results]),
                 ]
             )
 
-    m = payload["metrics"]
-    print()
-    print("Vector-only search v1 — evaluation summary")
-    print("-" * 52)
-    print(f"{'Questions evaluated':<32} {payload['row_count']}")
-    print(f"{'Recall@1':<32} {m['recall_at_1']:.2%}")
-    print(f"{'Recall@5':<32} {m['recall_at_5']:.2%}")
-    print(f"{'MRR':<32} {m['mrr']:.4f}")
-    print(f"{'Top-1 exact rate accuracy':<32} {m['top1_exact_rate_accuracy']:.2%}")
-    print(f"{'Top-5 exact rate match rate':<32} {m['top5_exact_rate_match_rate']:.2%}")
-    print(f"{'Failures (HSN not in top 5)':<32} {len(failures)}")
-    print(f"{'Runtime (seconds)':<32} {runtime:.3f}")
-    print("-" * 52)
-    print(f"Wrote {JSON_PATH.relative_to(PROJECT_ROOT)}")
-    print(f"Wrote {FAILURES_PATH.relative_to(PROJECT_ROOT)}")
+
+def _print_block(title: str, result: dict) -> None:
+    m = result["metrics"]
+    print(f"\n{title}")
+    print("-" * 56)
+    print(f"{'Recall@1':<30} {m['recall_at_1']:.2%}")
+    print(f"{'Recall@5':<30} {m['recall_at_5']:.2%}")
+    print(f"{'MRR':<30} {m['mrr']:.4f}")
+    print(f"{'Top-1 exact rate accuracy':<30} {m['top1_exact_rate_accuracy']:.2%}")
+    print(f"{'Top-5 exact rate match rate':<30} {m['top5_exact_rate_match_rate']:.2%}")
+    print(f"{'Failures':<30} {result['failures_count']}")
+    print(f"{'Runtime (s)':<30} {result['runtime_seconds']:.3f}")
+    print(f"{'Avg latency/query (s)':<30} {result['avg_latency_seconds']:.4f}")
+
+
+def main() -> int:
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    for dataset_name, csv_path, stem in DATASETS:
+        rows = load_test_rows(csv_path)
+        print(f"\nLoaded {len(rows)} questions from {csv_path.name}")
+        payload = {
+            "dataset": dataset_name,
+            "file": csv_path.name,
+            "k": K,
+            "row_count": len(rows),
+            "embedding_model": MODEL_NAME,
+            "reranker_model": RERANKER_MODEL_NAME,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "modes": {},
+        }
+        hybrid_failures = []
+        for mode in ("vector", "hybrid"):
+            result = evaluate(rows, mode)
+            payload["modes"][mode] = {
+                "metrics": result["metrics"],
+                "metrics_hsn_labelled": result["metrics_hsn_labelled"],
+                "hsn_labelled_count": result["hsn_labelled_count"],
+                "failures_count": result["failures_count"],
+                "runtime_seconds": result["runtime_seconds"],
+                "avg_latency_seconds": result["avg_latency_seconds"],
+            }
+            _print_block(f"{csv_path.name} — {mode}", result)
+            if mode == "hybrid":
+                hybrid_failures = result["failures"]
+                hsn = result["metrics_hsn_labelled"]
+                print(
+                    f"HSN-labelled subset ({result['hsn_labelled_count']} rows): "
+                    f"Recall@1 {hsn['recall_at_1']:.2%}, "
+                    f"Recall@5 {hsn['recall_at_5']:.2%}, MRR {hsn['mrr']:.4f}"
+                )
+        json_path = RESULTS_DIR / f"{stem}.json"
+        failures_path = RESULTS_DIR / f"{stem}_failures.csv"
+        json_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        _write_failures(failures_path, hybrid_failures)
+        print(f"Wrote {json_path.relative_to(PROJECT_ROOT)}")
+        print(f"Wrote {failures_path.relative_to(PROJECT_ROOT)}")
     return 0
 
 

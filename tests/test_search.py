@@ -1,16 +1,13 @@
-"""Live tests for vector-only search (milestone 2).
+"""Live tests for search (milestones 2 and 4).
 
 Requires Postgres running (docker compose up -d) with gst_entries
-loaded by ingestion/load.py. Embeddings use all-MiniLM-L6-v2.
+loaded by ingestion/load.py.
 """
 
 import re
 
-import pytest
-
 from retrieval.search import search
 
-# Butter entry in gst_entries: hsn is exactly "0405".
 TEST_HSN = "0405"
 
 
@@ -26,26 +23,28 @@ def test_search_returns_k_results():
     for row in results:
         assert row["description"]
         assert "gst_rate" in row
-        assert "similarity" in row
 
 
-def test_results_ordered_by_descending_similarity():
-    results = search("GST rate on butter", k=5)
+def test_vector_results_ordered_by_descending_similarity():
+    results = search("GST rate on butter", k=5, mode="vector")
     similarities = [row["similarity"] for row in results]
     assert similarities == sorted(similarities, reverse=True)
 
 
-@pytest.mark.xfail(
-    reason=(
-        "Vector-only search cannot reliably match a bare HSN code: "
-        "all-MiniLM-L6-v2 embeddings encode semantic meaning, not digit "
-        "identity, so a query like '0405' returns other short numeric "
-        "entries instead of HSN 0405. Exact HSN lookup needs lexical "
-        "matching, which is planned as hybrid search in M4."
-    ),
-    strict=False,
-)
+def test_hybrid_returns_five_ordered_results():
+    results = search("GST rate on butter", k=5, mode="hybrid")
+    assert len(results) == 5
+    scores = [row["final_score"] for row in results]
+    assert scores == sorted(scores, reverse=True)
+    for row in results:
+        assert "vector_rank" in row
+        assert "fusion_score" in row
+        assert "rerank_score" in row
+
+
 def test_exact_hsn_query_returns_hsn_in_top5():
+    # Fixed in M4 by exact-HSN handling in hybrid search (was xfail in M2).
     results = search(TEST_HSN, k=5)
     assert len(results) == 5
     assert any(TEST_HSN in _hsn_tokens(row["hsn"]) for row in results)
+    assert TEST_HSN in _hsn_tokens(results[0]["hsn"])

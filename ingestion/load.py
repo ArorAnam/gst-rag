@@ -185,10 +185,30 @@ def main() -> None:
     with psycopg.connect(database_url) as conn:
         with conn.cursor() as cur:
             cur.execute("CREATE EXTENSION IF NOT EXISTS vector")
+            cur.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
         conn.commit()
         register_vector(conn)
         with conn.cursor() as cur:
             cur.execute(CREATE_SQL)
+            # Text-search indexes for hybrid retrieval (M4). Data is
+            # unchanged; creation is idempotent like the table itself.
+            cur.execute(
+                "CREATE INDEX IF NOT EXISTS gst_entries_fts_idx ON gst_entries "
+                "USING GIN (to_tsvector('english', coalesce(search_text, '') "
+                "|| ' ' || coalesce(description, '')))"
+            )
+            cur.execute(
+                "CREATE INDEX IF NOT EXISTS gst_entries_search_text_trgm_idx "
+                "ON gst_entries USING GIN (search_text gin_trgm_ops)"
+            )
+            cur.execute(
+                "CREATE INDEX IF NOT EXISTS gst_entries_description_trgm_idx "
+                "ON gst_entries USING GIN (description gin_trgm_ops)"
+            )
+            cur.execute(
+                "CREATE INDEX IF NOT EXISTS gst_entries_hsn_trgm_idx "
+                "ON gst_entries USING GIN (hsn gin_trgm_ops)"
+            )
             for record, embedding in zip(records, embeddings):
                 cur.execute(UPSERT_SQL, {**record, "embedding": embedding})
                 is_insert = cur.fetchone()[0]
