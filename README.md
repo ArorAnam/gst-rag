@@ -7,7 +7,7 @@ Milestone 1 covers ingestion: downloading the rate table, embedding it
 locally, and loading it into Postgres with pgvector. Milestone 2 added
 vector-only search, milestone 3 added the evaluation harness, and
 milestone 4 adds hybrid search with reranking (the CLI default;
-`--mode vector` reproduces v1). There is no API, UI, or LLM yet.
+`--mode vector` reproduces v1). Milestone 5 adds a FastAPI app with cited extractive answers and a minimal UI. Answers use no LLM by default; an LLM provider can be plugged in later behind `ANSWER_PROVIDER`.
 
 ## Dataset credit and licence
 
@@ -30,7 +30,15 @@ Consult a qualified tax professional for advice.
 - Python 3.12 (managed with `uv`)
 - Postgres + pgvector via Docker Compose through Colima
 - Local embeddings with `sentence-transformers`
-  (`all-MiniLM-L6-v2`, 384 dimensions) — no paid APIs and no LLM
+  (`all-MiniLM-L6-v2`, 384 dimensions) and local cross-encoder
+  reranking — no paid APIs; answers are extractive by default
+- FastAPI + uvicorn serving search, cited answers, and a minimal UI
+
+Architecture: ingestion loads the rate table into `gst_entries`
+(embedding + search text); hybrid retrieval fuses pgvector cosine
+candidates with Postgres full-text/trigram candidates (RRF), reranks
+20 candidates with the cross-encoder, and pins exact-HSN matches;
+the API builds cited answers only from those retrieved rows.
 
 ## Setup
 
@@ -210,7 +218,56 @@ Hybrid search costs roughly 5-7x the latency of vector-only search
 on the first call in a process), in exchange for the recall gains
 above — most visibly on bare HSN codes and filler-heavy questions.
 
+## API and UI (milestone 5)
+
+Start the app (models load once at startup):
+
+```bash
+uv run uvicorn api.main:app --port 8000
+```
+
+Endpoints:
+
+| Endpoint | Description |
+|---|---|
+| `GET /health` | `{"status": "ok", "entries": 1541}` |
+| `POST /search` | `{"query": "...", "k": 5, "mode": "hybrid"}` → ranked results with rates, HSN, notification, schedule, serial and score |
+| `POST /ask` | `{"query": "..."}` → cited extractive answer, or a plain statement of uncertainty with candidate citations when retrieval is weak |
+| `GET /` | Minimal single-page UI: one input, an Ask button, answer, citations, and the top-5 table |
+
+Example questions and their actual top results:
+
+1. "GST rate on butter" → rank 1: Butter and other fats and oils
+   derived from milk, including ghee; dairy spreads — HSN 0405,
+   GST 5%, Notification 9/2025-Central Tax (Rate). `/ask` answers
+   confidently with that citation.
+2. "tax on a laptop computer" → rank 1: Television set / Computer
+   Monitors (HSN 8528, GST 18%); the computers entry (HSN 8471,
+   GST 18%) is at rank 4. Because the top score is weak, `/ask`
+   plainly says it can't confidently identify a single entry and
+   lists the candidates (including 8471) with citations instead of
+   guessing.
+3. Bare HSN "0405" → rank 1: Butter, HSN 0405, GST 5% (exact-HSN
+   detection; vector-only search missed this entirely).
+
+Every request logs query, mode, latency, and top HSN. One `/ask`
+round-trip after warm-up measured ~0.13s locally.
+
+### Known limitations
+
+- 21 test rows are exempt entries with no HSN; they count as HSN
+  misses in the all-rows metrics even when the rate is right.
+- The cross-encoder (`ms-marco-MiniLM-L-6-v2`) is trained on web
+  passages, so its scores on legal tariff text are compressed; the
+  final score therefore interpolates it with the fusion score, and
+  `/ask` falls back to uncertainty on weak top matches like the
+  laptop question.
+- Rates are coarse (a handful of distinct values), so top-5 rate
+  match rates look stronger than HSN retrieval quality alone.
+- Goods only: services, place-of-supply, input tax credit, and
+  individual situations are out of scope. Not tax advice.
+
 ## Notes
 
 - Credentials live in `.env` (ignored by Git); `.env.example` shows the keys.
-- Later milestones may add search and answers; no Muse API is used yet.
+- Answers are extractive and cited by default; no paid API key is required. A future LLM provider plugs in behind `ANSWER_PROVIDER` without changing the API shape.

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GST RAG — goods rates with citations</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 900px; padding: 0 1rem; color: #1a1a1a; }
+  h1 { font-size: 1.5rem; }
+  .sub { color: #555; }
+  form { display: flex; gap: .5rem; margin: 1rem 0; }
+  input { flex: 1; padding: .6rem; font-size: 1rem; }
+  button { padding: .6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+  #answer { background: #f4f7f4; border: 1px solid #d8e2d8; padding: 1rem; white-space: pre-wrap; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { border: 1px solid #ddd; padding: .4rem; text-align: left; font-size: .9rem; }
+  th { background: #f0f0f0; }
+  .note { color: #666; font-size: .85rem; margin-top: 1rem; }
+  .err { color: #a00; }
+</style>
+</head>
+<body>
+<h1>GST RAG — Indian GST goods rates</h1>
+<p class="sub">Ask about a good; answers cite HSN, rate and notification from the rate table.</p>
+<form id="ask-form">
+  <input id="q" type="text" placeholder="e.g. GST rate on butter" autocomplete="off">
+  <button type="submit">Ask</button>
+</form>
+<div id="out"></div>
+<script>
+const form = document.getElementById('ask-form');
+const out = document.getElementById('out');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const query = document.getElementById('q').value.trim();
+  out.innerHTML = '';
+  if (!query) { out.innerHTML = '<p class="err">Please enter a question.</p>'; return; }
+  out.innerHTML = '<p>Searching…</p>';
+  try {
+    const res = await fetch('/ask', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({query})});
+    const data = await res.json();
+    if (!res.ok) { out.innerHTML = '<p class="err">' + (data.detail || 'Request failed') + '</p>'; return; }
+    let html = '<div id="answer">' + escapeHtml(data.answer) + '</div>';
+    if (data.citations && data.citations.length) {
+      html += '<h3>Citations</h3><ul>' + data.citations.map(c => '<li>' + escapeHtml(c) + '</li>').join('') + '</ul>';
+    }
+    if (data.results && data.results.length) {
+      html += '<h3>Top results</h3><table><tr><th>#</th><th>HSN</th><th>GST</th><th>Description</th><th>Notification</th><th>Score</th></tr>';
+      data.results.forEach((r, i) => {
+        html += '<tr><td>' + (i+1) + '</td><td>' + escapeHtml(r.hsn || '-') + '</td><td>' + (r.gst_rate ?? '-') + '%</td><td>' + escapeHtml(r.description || '') + '</td><td>' + escapeHtml(r.notification || '-') + '</td><td>' + (r.score != null ? r.score.toFixed(3) : '-') + '</td></tr>';
+      });
+      html += '</table>';
+    }
+    html += '<p class="note">' + escapeHtml(data.scope_note || '') + '</p>';
+    out.innerHTML = html;
+  } catch (err) {
+    out.innerHTML = '<p class="err">Network error. Is the server running?</p>';
+  }
+});
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+</script>
+</body>
+</html>
